@@ -7,6 +7,8 @@ name: pypi-publish
 
 on:  # yamllint disable-line rule:truthy
   push:
+    branches:
+      - tmp-ci-run
     # Publish only `tags` to pypi.org
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
@@ -48,7 +50,7 @@ jobs:
           twine check --strict dist/*
 
       - name: Publish package distributions to PyPI
-        if: ${{ github.repository == 'cowrie/cowrie' }}
+        if: false
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           verbose: true
@@ -59,7 +61,7 @@ jobs:
         shell: bash
 
       - name: Smoke-test installed package
-        if: ${{ github.repository == 'cowrie/cowrie' }}
+        if: false
         run: |
           set -eu
           # Install exactly the version this run built; a plain

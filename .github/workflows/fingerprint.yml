@@ -10,6 +10,7 @@ on:  # yamllint disable-line rule:truthy
     branches:
       - main
       - gha-fingerprinting
+      - tmp-ci-run
 
   pull_request:
 

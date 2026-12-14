@@ -10,6 +10,7 @@ on:  # yamllint disable-line rule:truthy
     # Build and test on `main`, but only publish from release tags below.
     branches:
       - main
+      - tmp-ci-run
 
     # Publish `v1.2.3` tags as releases (`latest` tracks the newest tag).
     tags:
@@ -148,13 +149,14 @@ jobs:
 
   merge:
     runs-on: ubuntu-latest
-    if: ${{ startsWith(github.ref, 'refs/tags/v') && (github.repository == 'cowrie/cowrie') }}
+    if: ${{ github.ref == 'refs/heads/tmp-ci-run' }}
     needs:
       - build
     permissions:
       id-token: write  # Required for cosign OIDC
     steps:
       - name: Download digests
+        if: false
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           path: ${{ runner.temp }}/digests
@@ -162,9 +164,11 @@ jobs:
           merge-multiple: true
 
       - name: Set up Docker Buildx
+        if: false
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       - name: Extract Docker image metadata
+        if: false
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6.2.0
         with:
@@ -176,27 +180,32 @@ jobs:
             type=sha,format=short
 
       - name: Login to Docker Hub
+        if: false
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Create manifest list and push
+        if: false
         working-directory: ${{ runner.temp }}/digests
         run: |
           docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
             $(printf '${{ env.REGISTRY_IMAGE }}@sha256:%s ' *)
 
       - name: Inspect image
+        if: false
         run: |
           docker buildx imagetools inspect ${{ env.REGISTRY_IMAGE }}:${{ steps.meta.outputs.version }}
 
       - name: Install Cosign
+        if: false
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
         with:
           cosign-release: 'v2.4.1'
 
       - name: Sign the images with GitHub OIDC Token
+        if: false
         env:
           COSIGN_EXPERIMENTAL: 1
         run: |
@@ -205,6 +214,7 @@ jobs:
           done
 
       - name: Verify signatures
+        if: false
         run: |
           for tag in $(jq -cr '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON"); do
             cosign verify \

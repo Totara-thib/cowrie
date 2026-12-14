@@ -8,6 +8,9 @@
 name: Weekly Release
 
 on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - tmp-ci-run
   schedule:
     # Run every Monday at 00:00 UTC.
     # First stage of the weekly cycle: release, then audit, then Dependabot.
@@ -32,11 +35,11 @@ jobs:
   test:
     # Guard forks: without this the schedule also fires on clones and mints
     # its own tag series there, which poisons setuptools-scm versioning.
-    if: github.repository == 'cowrie/cowrie'
+    if: github.repository == 'Totara-thib/cowrie'
     uses: ./.github/workflows/tox.yml
 
   weekly-release:
-    if: github.repository == 'cowrie/cowrie'
+    if: github.repository == 'Totara-thib/cowrie'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -103,7 +106,7 @@ jobs:
           echo "Next version: ${NEXT_VERSION}"
 
       - name: Create release
-        if: steps.changes.outputs.has_changes == 'true' && inputs.dry_run != 'true'
+        if: false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -119,7 +122,7 @@ jobs:
             --notes-start-tag "${LATEST_TAG}"
 
       - name: Publish release artifacts
-        if: steps.changes.outputs.has_changes == 'true' && inputs.dry_run != 'true'
+        if: false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -10,6 +10,7 @@ on:  # yamllint disable-line rule:truthy
     # Publish `main` as to test.pypi.org
     branches:
       - main
+      - tmp-ci-run
 
   workflow_dispatch:
 
@@ -48,7 +49,7 @@ jobs:
           twine check --strict dist/*
 
       - name: Publish package distributions to PyPI
-        if: ${{ github.repository == 'cowrie/cowrie' }}
+        if: false
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: https://test.pypi.org/legacy/
@@ -60,7 +61,7 @@ jobs:
         shell: bash
 
       - name: Smoke-test installed package
-        if: ${{ github.repository == 'cowrie/cowrie' }}
+        if: false
         run: |
           set -eu
           # Install exactly the version this run built; a plain

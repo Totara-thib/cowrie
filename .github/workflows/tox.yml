@@ -11,6 +11,7 @@ on:  # yamllint disable-line rule:truthy
   push:
     branches:
       - main
+      - tmp-ci-run
 
   pull_request:
 
